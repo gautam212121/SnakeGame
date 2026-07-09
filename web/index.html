@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Snake - Web & Desktop Game</title>
+    <meta name="theme-color" content="#07070c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Header / HUD -->
+        <header class="game-header">
+            <h1 class="logo">NEON SNAKE</h1>
+            <div class="hud-scores">
+                <div class="hud-item">
+                    <span class="hud-label">SCORE</span>
+                    <span id="current-score" class="hud-value neon-blue">0000</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">HIGH</span>
+                    <span id="high-score" class="hud-value neon-purple">0000</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Screen Stack -->
+        <main class="game-screen-area">
+            <!-- Screen: Main Menu -->
+            <div id="screen-menu" class="game-screen active">
+                <h2 class="screen-title neon-text-blue">MAIN MENU</h2>
+                <div class="menu-buttons">
+                    <button id="btn-play" class="btn btn-primary">PLAY GAME</button>
+                    <button id="btn-settings" class="btn">SETTINGS</button>
+                    <button id="btn-leaderboard" class="btn">LEADERBOARD</button>
+                </div>
+            </div>
+
+            <!-- Screen: Settings -->
+            <div id="screen-settings" class="game-screen">
+                <h2 class="screen-title neon-text-purple">SETTINGS</h2>
+                <div class="settings-group">
+                    <span class="settings-label">DIFFICULTY</span>
+                    <div class="toggle-group">
+                        <button id="difficulty-easy" class="btn btn-toggle">EASY</button>
+                        <button id="difficulty-normal" class="btn btn-toggle active">NORMAL</button>
+                        <button id="difficulty-hard" class="btn btn-toggle">HARD</button>
+                    </div>
+                </div>
+                <div class="settings-group">
+                    <span class="settings-label">AUDIO</span>
+                    <div class="audio-toggles">
+                        <button id="audio-music" class="btn btn-toggle active">MUSIC: ON</button>
+                        <button id="audio-sfx" class="btn btn-toggle active">SOUND FX: ON</button>
+                    </div>
+                </div>
+                <button id="btn-settings-back" class="btn btn-back">BACK</button>
+            </div>
+
+            <!-- Screen: Leaderboard -->
+            <div id="screen-leaderboard" class="game-screen">
+                <h2 class="screen-title neon-text-blue">LEADERBOARD</h2>
+                <div class="leaderboard-table-container">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>RANK</th>
+                                <th>PLAYER</th>
+                                <th>SCORE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-entries">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="leaderboard-actions">
+                    <button id="btn-clear-leaderboard" class="btn btn-danger">CLEAR</button>
+                    <button id="btn-leaderboard-back" class="btn btn-back">BACK</button>
+                </div>
+            </div>
+
+            <!-- Screen: Playing (Canvas) -->
+            <div id="screen-playing" class="game-screen">
+                <div class="canvas-wrapper">
+                    <canvas id="game-canvas" width="600" height="600"></canvas>
+                    
+                    <!-- HUD Overlays (Shield, Speed) -->
+                    <div class="hud-status-overlays">
+                        <div id="hud-shield" class="status-badge shield hidden">
+                            🛡️ SHIELD <span id="shield-count">0</span>
+                        </div>
+                        <div id="hud-speed" class="status-badge speed hidden">
+                            ⚡ SPEED BOOST
+                        </div>
+                    </div>
+
+                    <!-- Pause Overlay -->
+                    <div id="overlay-paused" class="canvas-overlay hidden">
+                        <div class="overlay-content">
+                            <h3 class="overlay-title neon-text-purple">PAUSED</h3>
+                            <div class="overlay-buttons">
+                                <button id="btn-resume" class="btn btn-primary">RESUME</button>
+                                <button id="btn-restart" class="btn">RESTART</button>
+                                <button id="btn-menu-from-pause" class="btn">MAIN MENU</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Game Over Overlay -->
+                    <div id="overlay-gameover" class="canvas-overlay hidden">
+                        <div class="overlay-content">
+                            <h3 class="overlay-title neon-text-red">GAME OVER</h3>
+                            <p class="final-score-text">FINAL SCORE: <span id="gameover-score" class="neon-blue">0</span></p>
+                            <div class="overlay-buttons">
+                                <button id="btn-retry" class="btn btn-primary">PLAY AGAIN</button>
+                                <button id="btn-menu-from-over" class="btn">MAIN MENU</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- In-Game Bar (Pause Button) -->
+                <div class="ingame-bar">
+                    <button id="btn-pause-toggle" class="btn btn-small">PAUSE</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Mobile Touch Controls -->
+        <div id="mobile-controls" class="mobile-controls-container">
+            <div class="dpad">
+                <button id="dpad-up" class="dpad-btn up">▲</button>
+                <div class="dpad-middle">
+                    <button id="dpad-left" class="dpad-btn left">◀</button>
+                    <div class="dpad-center"></div>
+                    <button id="dpad-right" class="dpad-btn right">▶</button>
+                </div>
+                <button id="dpad-down" class="dpad-btn down">▼</button>
+            </div>
+            <p class="swipe-hint">Or swipe anywhere to turn</p>
+        </div>
+
+        <!-- Desktop App Download Box -->
+        <footer class="download-section">
+            <div class="download-card">
+                <div class="download-info">
+                    <h4>Desktop App (JAR) Available</h4>
+                    <p>Experience smoother physics, custom MIDI synthesis, and desktop fullscreen mode.</p>
+                </div>
+                <a href="/SnakeGame.jar" class="btn btn-download" download="SnakeGame.jar">
+                    📥 DOWNLOAD FOR PC
+                </a>
+            </div>
+            <div class="install-instructions">
+                <p><strong>To run:</strong> Make sure Java is installed, download the file, and run: <code>java -jar SnakeGame.jar</code></p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "snakegame",
+  "version": "1.0.0",
+  "description": "Neon Snake Game with Terminal QR Code and Web version",
+  "main": "run.js",
+  "scripts": {
+    "start": "node run.js"
+  },
+  "dependencies": {
+    "qrcode-terminal": "^0.12.0"
+  }
+}

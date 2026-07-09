@@ -1,0 +1,18 @@
+{
+  "name": "Neon Snake Game",
+  "short_name": "Neon Snake",
+  "description": "Arcade neon snake game with audio, power-ups, and leaderboard saves",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07070c",
+  "theme_color": "#00d2ff",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
